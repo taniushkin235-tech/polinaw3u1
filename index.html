@@ -1,0 +1,579 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Homework 1: Meeting in Chicago (To Be) — Polina</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lora:wght@600;700&family=Manrope:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root {
+  --wine: #5C1E2E;
+  --wine-dark: #431420;
+  --wine-soft: rgba(92, 30, 46, 0.08);
+  --gold: #B8873A;
+  --gold-soft: rgba(184, 135, 58, 0.14);
+  --bg: #F3E8E2;
+  --card: #FDF9F6;
+  --text: #2A1D20;
+  --muted: #6B575C;
+  --green: #3D6B52;
+  --green-soft: rgba(61, 107, 82, 0.12);
+  --red: #9B2E22;
+  --red-soft: rgba(155, 46, 34, 0.10);
+  --border: rgba(92, 30, 46, 0.14);
+  --shadow: 0 10px 30px rgba(67, 20, 32, 0.08);
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: 'Manrope', -apple-system, BlinkMacSystemFont, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  line-height: 1.55;
+  padding-bottom: 60px;
+}
+h1, h2, h3 { font-family: 'Lora', Georgia, serif; }
+.topbar {
+  position: sticky; top: 0; z-index: 50;
+  background: rgba(253, 249, 246, 0.95);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--border);
+  padding: 12px 20px;
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+}
+.brand { display: flex; align-items: center; gap: 10px; }
+.brand-badge {
+  background: var(--wine); color: #fff; font-weight: 700; font-size: 12px;
+  padding: 4px 10px; border-radius: 999px;
+}
+.brand-title { font-family: 'Lora', serif; font-size: 16px; font-weight: 700; color: var(--wine); }
+.controls-bar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.score-pill {
+  background: var(--gold-soft); color: var(--wine); font-weight: 700; font-size: 13px;
+  padding: 5px 12px; border-radius: 999px; border: 1px solid rgba(184, 135, 58, 0.35);
+}
+.speed-group { display: inline-flex; background: var(--wine-soft); border-radius: 999px; padding: 2px; gap: 2px; }
+.speed-btn {
+  border: none; background: transparent; color: var(--wine); font-size: 12px; font-weight: 600;
+  padding: 4px 9px; border-radius: 999px; cursor: pointer;
+}
+.speed-btn.active { background: var(--wine); color: #fff; }
+.voice-select {
+  font-family: inherit; font-size: 12px; padding: 5px 8px; border-radius: 8px;
+  border: 1px solid var(--border); background: #fff; color: var(--text); max-width: 165px;
+}
+.container { max-width: 880px; margin: 24px auto; padding: 0 18px; display: flex; flex-direction: column; gap: 22px; }
+.hero {
+  background: linear-gradient(135deg, #431420 0%, #6d283b 60%, #b8873a 100%);
+  color: #fff; border-radius: 20px; padding: 28px; box-shadow: var(--shadow);
+}
+.hero-tag { font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 1px; color: #f6d494; }
+.hero h1 { font-size: 26px; margin: 6px 0; }
+.hero p { font-size: 14px; opacity: 0.92; }
+
+.card {
+  background: var(--card); border-radius: 18px; padding: 24px;
+  box-shadow: var(--shadow); border: 1px solid var(--border);
+}
+.ex-tag {
+  display: inline-block; font-size: 11px; font-weight: 800; text-transform: uppercase;
+  letter-spacing: 0.9px; color: var(--gold); margin-bottom: 4px;
+}
+.card h2 { font-size: 20px; color: var(--wine); margin-bottom: 6px; }
+.lead { font-size: 14px; color: var(--muted); margin-bottom: 16px; }
+
+/* Matching */
+.match-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+@media (max-width: 600px) { .match-grid { grid-template-columns: 1fr; } }
+.match-col { display: flex; flex-direction: column; gap: 8px; }
+.match-btn {
+  text-align: left; background: #fff; border: 1.5px solid var(--border); border-radius: 11px;
+  padding: 11px 14px; font-family: inherit; font-size: 14px; font-weight: 600; color: var(--text);
+  cursor: pointer; transition: all 0.15s;
+}
+.match-btn:hover { border-color: var(--wine); }
+.match-btn.selected { background: var(--wine-soft); border-color: var(--wine); color: var(--wine); }
+.match-btn.matched { background: var(--green-soft); border-color: var(--green); color: var(--green); pointer-events: none; }
+.match-btn.wrong-flash { background: var(--red-soft); border-color: var(--red); }
+
+/* MCQ */
+.q-item {
+  background: #fff; border: 1px solid var(--border); border-radius: 13px; padding: 15px; margin-bottom: 12px;
+}
+.q-prompt { font-weight: 700; font-size: 15px; margin-bottom: 10px; }
+.opts { display: flex; flex-wrap: wrap; gap: 8px; }
+.opt-btn {
+  background: var(--bg); border: 1px solid var(--border); color: var(--text);
+  padding: 9px 14px; border-radius: 10px; font-family: inherit; font-size: 14px; font-weight: 600;
+  cursor: pointer; transition: all 0.15s;
+}
+.opt-btn:hover { border-color: var(--wine); }
+.opt-btn.correct { background: var(--green); color: #fff; border-color: var(--green); }
+.opt-btn.wrong { background: var(--red); color: #fff; border-color: var(--red); }
+.feedback { margin-top: 8px; font-size: 13px; font-weight: 600; min-height: 18px; }
+.feedback.ok { color: var(--green); }
+.feedback.err { color: var(--red); }
+
+/* Tile Builder */
+.tile-zone {
+  min-height: 46px; background: var(--bg); border: 2px dashed var(--border); border-radius: 11px;
+  padding: 8px; display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; align-items: center;
+}
+.tile-bank { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+.tile {
+  background: #fff; border: 1px solid var(--wine); color: var(--wine); font-weight: 700;
+  padding: 7px 12px; border-radius: 9px; cursor: pointer; font-size: 14px;
+}
+.tile.used { opacity: 0.3; pointer-events: none; }
+
+/* Audio */
+.audio-panel {
+  background: #fff; border: 1px solid var(--border); border-radius: 12px; padding: 14px; margin-bottom: 14px;
+  display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
+}
+.transcript-box {
+  display: none; background: #fff; border-left: 4px solid var(--gold); border-radius: 9px;
+  padding: 14px; margin-bottom: 14px; font-size: 14px; line-height: 1.65;
+}
+.transcript-box.open { display: block; }
+
+/* Buttons */
+.btn {
+  display: inline-flex; align-items: center; gap: 6px; border: none; border-radius: 10px;
+  padding: 9px 15px; font-family: inherit; font-size: 13px; font-weight: 700; cursor: pointer;
+}
+.btn-primary { background: var(--wine); color: #fff; }
+.btn-primary:hover { background: var(--wine-dark); }
+.btn-gold { background: var(--gold); color: #fff; }
+.btn-outline { background: #fff; color: var(--wine); border: 1px solid var(--border); }
+.btn-sm { padding: 6px 11px; font-size: 12px; border-radius: 8px; }
+
+/* Mood & Submit */
+.mood-row { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 18px; }
+.mood-btn {
+  background: #fff; border: 1.5px solid var(--border); border-radius: 12px; padding: 10px 16px;
+  font-family: inherit; font-size: 14px; font-weight: 700; cursor: pointer; transition: all 0.15s;
+}
+.mood-btn.active { background: var(--wine); color: #fff; border-color: var(--wine); }
+.submit-status { margin-top: 12px; font-weight: 700; font-size: 14px; }
+.submit-status.ok { color: var(--green); }
+.submit-status.err { color: var(--red); }
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <span class="brand-badge">Polina · Homework 1</span>
+    <span class="brand-title">Homework 1: Meeting in Chicago (To Be)</span>
+  </div>
+  <div class="controls-bar">
+    <div class="speed-group" title="Speech speed">
+      <button class="speed-btn active" data-mode="clear" onclick="setSpeed('clear')">🎙 Clear</button>
+      <button class="speed-btn" data-mode="slow" onclick="setSpeed('slow')">🐢 Slow</button>
+      <button class="speed-btn" data-mode="chat" onclick="setSpeed('chat')">💬 Chat</button>
+    </div>
+    <select id="voiceSelect" class="voice-select" title="English voice"></select>
+    <span class="score-pill">⭐ <span id="scoreVal">0 / 0</span></span>
+  </div>
+</header>
+
+<main class="container">
+  <section class="hero">
+    <div class="hero-tag">Interactive Homework · Tap Only (No Typing)</div>
+    <h1>Homework 1: Meeting in Chicago (To Be)</h1>
+    <p>Review am / is / are, negatives, questions, and Chicago vocabulary from Lesson 1.</p>
+  </section>
+
+  <!-- EX 1: MATCHING -->
+  <section class="card">
+    <span class="ex-tag">Exercise 1 · Vocabulary Match</span>
+    <h2>Match the Chicago Words</h2>
+    <p class="lead">Tap a word on the left (listen to it!), then tap its meaning on the right.</p>
+    <div class="match-grid">
+      <div class="match-col"><button class="match-btn m-left" onclick="pickLeft(0, this)">🔊 downtown</button><button class="match-btn m-left" onclick="pickLeft(1, this)">🔊 excited</button><button class="match-btn m-left" onclick="pickLeft(2, this)">🔊 neighborhood</button><button class="match-btn m-left" onclick="pickLeft(3, this)">🔊 landmark</button><button class="match-btn m-left" onclick="pickLeft(4, this)">🔊 classmate</button></div>
+      <div class="match-col"><button class="match-btn m-right" onclick="pickRight(2, this)">An area of a city where people live</button><button class="match-btn m-right" onclick="pickRight(0, this)">The main center of a city with tall buildings</button><button class="match-btn m-right" onclick="pickRight(4, this)">Someone in the same class at school</button><button class="match-btn m-right" onclick="pickRight(1, this)">Very happy and full of energy about something</button><button class="match-btn m-right" onclick="pickRight(3, this)">A famous building or place everyone knows</button></div>
+    </div>
+    <div class="feedback" id="match-fb"></div>
+  </section>
+
+  <!-- EX 2: GRAMMAR MCQ -->
+  <section class="card">
+    <span class="ex-tag">Exercise 2 · Grammar Choice</span>
+    <h2>Choose AM, IS, or ARE</h2>
+    <p class="lead">Tap the best option to complete each sentence.</p>
+    
+            <div class="q-item">
+              <div class="q-prompt">1. I ___ excited to visit Millennium Park.</div>
+              <div class="opts"><button class="opt-btn" data-correct="1" onclick="checkMCQ('ex2', this, true, 'g-fb-0', 'Always pair \'I\' with \'am\'.')">am</button><button class="opt-btn" data-correct="0" onclick="checkMCQ('ex2', this, false, 'g-fb-0', 'Always pair \'I\' with \'am\'.')">is</button><button class="opt-btn" data-correct="0" onclick="checkMCQ('ex2', this, false, 'g-fb-0', 'Always pair \'I\' with \'am\'.')">are</button></div>
+              <div class="feedback" id="g-fb-0"></div>
+            </div>
+
+            <div class="q-item">
+              <div class="q-prompt">2. Mia and Alex ___ at a cozy coffee shop.</div>
+              <div class="opts"><button class="opt-btn" data-correct="0" onclick="checkMCQ('ex2', this, false, 'g-fb-1', 'Mia and Alex = they → are.')">am</button><button class="opt-btn" data-correct="0" onclick="checkMCQ('ex2', this, false, 'g-fb-1', 'Mia and Alex = they → are.')">is</button><button class="opt-btn" data-correct="1" onclick="checkMCQ('ex2', this, true, 'g-fb-1', 'Mia and Alex = they → are.')">are</button></div>
+              <div class="feedback" id="g-fb-1"></div>
+            </div>
+
+            <div class="q-item">
+              <div class="q-prompt">3. The weather ___ not cold today.</div>
+              <div class="opts"><button class="opt-btn" data-correct="0" onclick="checkMCQ('ex2', this, false, 'g-fb-2', 'The weather = it → is not (isn\'t).')">am</button><button class="opt-btn" data-correct="1" onclick="checkMCQ('ex2', this, true, 'g-fb-2', 'The weather = it → is not (isn\'t).')">is</button><button class="opt-btn" data-correct="0" onclick="checkMCQ('ex2', this, false, 'g-fb-2', 'The weather = it → is not (isn\'t).')">are</button></div>
+              <div class="feedback" id="g-fb-2"></div>
+            </div>
+
+            <div class="q-item">
+              <div class="q-prompt">4. ___ you from Seattle?</div>
+              <div class="opts"><button class="opt-btn" data-correct="0" onclick="checkMCQ('ex2', this, false, 'g-fb-3', 'Questions with \'you\' start with \'Are\'.')">Am</button><button class="opt-btn" data-correct="0" onclick="checkMCQ('ex2', this, false, 'g-fb-3', 'Questions with \'you\' start with \'Are\'.')">Is</button><button class="opt-btn" data-correct="1" onclick="checkMCQ('ex2', this, true, 'g-fb-3', 'Questions with \'you\' start with \'Are\'.')">Are</button></div>
+              <div class="feedback" id="g-fb-3"></div>
+            </div>
+
+            <div class="q-item">
+              <div class="q-prompt">5. Is the Bean far from here? — No, it ___.</div>
+              <div class="opts"><button class="opt-btn" data-correct="0" onclick="checkMCQ('ex2', this, false, 'g-fb-4', 'Negative short answer for \'it\': No, it isn\'t.')">am not</button><button class="opt-btn" data-correct="1" onclick="checkMCQ('ex2', this, true, 'g-fb-4', 'Negative short answer for \'it\': No, it isn\'t.')">isn't</button><button class="opt-btn" data-correct="0" onclick="checkMCQ('ex2', this, false, 'g-fb-4', 'Negative short answer for \'it\': No, it isn\'t.')">aren't</button></div>
+              <div class="feedback" id="g-fb-4"></div>
+            </div>
+  </section>
+
+  <!-- EX 3: SENTENCE BUILDER -->
+  <section class="card">
+    <span class="ex-tag">Exercise 3 · Word Order</span>
+    <h2>Build the Sentence</h2>
+    <p class="lead">Tap the tiles in the right order. Tap a placed tile to remove it.</p>
+    
+        <div class="q-item">
+          <div class="q-prompt">1. Positive sentence about Chicago:</div>
+          <div class="tile-zone" id="zone-0"></div>
+          <div class="tile-bank"><button class="tile" id="tile-0-0" onclick="pickTile(0, 0, 'a', this)">a</button><button class="tile" id="tile-0-1" onclick="pickTile(0, 1, 'Chicago', this)">Chicago</button><button class="tile" id="tile-0-2" onclick="pickTile(0, 2, 'windy', this)">windy</button><button class="tile" id="tile-0-3" onclick="pickTile(0, 3, 'city.', this)">city.</button><button class="tile" id="tile-0-4" onclick="pickTile(0, 4, 'is', this)">is</button></div>
+          <div style="display:flex; gap:8px;">
+            <button class="btn btn-primary btn-sm" onclick="checkTiles(0, 'Chicago is a windy city.')">Check</button>
+            <button class="btn btn-outline btn-sm" onclick="resetTiles(0)">Reset</button>
+          </div>
+          <div class="feedback" id="tile-fb-0"></div>
+        </div>
+        <div class="q-item">
+          <div class="q-prompt">2. Negative sentence about Alex:</div>
+          <div class="tile-zone" id="zone-1"></div>
+          <div class="tile-bank"><button class="tile" id="tile-1-0" onclick="pickTile(1, 0, 'not', this)">not</button><button class="tile" id="tile-1-1" onclick="pickTile(1, 1, 'from', this)">from</button><button class="tile" id="tile-1-2" onclick="pickTile(1, 2, 'Alex', this)">Alex</button><button class="tile" id="tile-1-3" onclick="pickTile(1, 3, 'Chicago.', this)">Chicago.</button><button class="tile" id="tile-1-4" onclick="pickTile(1, 4, 'is', this)">is</button></div>
+          <div style="display:flex; gap:8px;">
+            <button class="btn btn-primary btn-sm" onclick="checkTiles(1, 'Alex is not from Chicago.')">Check</button>
+            <button class="btn btn-outline btn-sm" onclick="resetTiles(1)">Reset</button>
+          </div>
+          <div class="feedback" id="tile-fb-1"></div>
+        </div>
+        <div class="q-item">
+          <div class="q-prompt">3. Question about the coffee shop:</div>
+          <div class="tile-zone" id="zone-2"></div>
+          <div class="tile-bank"><button class="tile" id="tile-2-0" onclick="pickTile(2, 0, 'the', this)">the</button><button class="tile" id="tile-2-1" onclick="pickTile(2, 1, 'cozy?', this)">cozy?</button><button class="tile" id="tile-2-2" onclick="pickTile(2, 2, 'coffee shop', this)">coffee shop</button><button class="tile" id="tile-2-3" onclick="pickTile(2, 3, 'Is', this)">Is</button></div>
+          <div style="display:flex; gap:8px;">
+            <button class="btn btn-primary btn-sm" onclick="checkTiles(2, 'Is the coffee shop cozy?')">Check</button>
+            <button class="btn btn-outline btn-sm" onclick="resetTiles(2)">Reset</button>
+          </div>
+          <div class="feedback" id="tile-fb-2"></div>
+        </div>
+  </section>
+
+  <!-- EX 4: LISTENING -->
+  <section class="card">
+    <span class="ex-tag">Exercise 4 · Listening Check</span>
+    <h2>Voice Note from Mia</h2>
+    <p class="lead">Listen carefully first. Keep the transcript hidden if you can!</p>
+    <div class="audio-panel">
+      <button class="btn btn-primary" onclick="speakText('Hi! It\'s Mia. I am in downtown Chicago right now with Alex. We are at a new coffee shop near Millennium Park. The iced coffee is great, and the people here are super friendly. It is a little windy outside, so I am happy we are inside!')">▶ Play Audio</button>
+      <button class="btn btn-outline" onclick="speakText('Hi! It\'s Mia. I am in downtown Chicago right now with Alex. We are at a new coffee shop near Millennium Park. The iced coffee is great, and the people here are super friendly. It is a little windy outside, so I am happy we are inside!', 0.68)">🐢 Play Slow</button>
+      <button class="btn btn-outline" onclick="window.speechSynthesis.cancel()">⏹ Stop</button>
+      <button class="btn btn-gold" onclick="toggleTranscript(this)">👁 Show transcript</button>
+    </div>
+    <div class="transcript-box" id="listenTranscript">Hi! It's Mia. I am in downtown Chicago right now with Alex. We are at a new coffee shop near Millennium Park. The iced coffee is great, and the people here are super friendly. It is a little windy outside, so I am happy we are inside!</div>
+    
+            <div class="q-item">
+              <div class="q-prompt">1. True or False: Mia is alone in downtown Chicago.</div>
+              <div class="opts"><button class="opt-btn" data-correct="0" onclick="checkMCQ('ex4', this, false, 'l-fb-0', 'She says: \'I am in downtown Chicago right now with Alex.\'')">True</button><button class="opt-btn" data-correct="1" onclick="checkMCQ('ex4', this, true, 'l-fb-0', 'She says: \'I am in downtown Chicago right now with Alex.\'')">False</button></div>
+              <div class="feedback" id="l-fb-0"></div>
+            </div>
+
+            <div class="q-item">
+              <div class="q-prompt">2. Where is the new coffee shop?</div>
+              <div class="opts"><button class="opt-btn" data-correct="1" onclick="checkMCQ('ex4', this, true, 'l-fb-1', 'She says: \'near Millennium Park.\'')">Near Millennium Park</button><button class="opt-btn" data-correct="0" onclick="checkMCQ('ex4', this, false, 'l-fb-1', 'She says: \'near Millennium Park.\'')">In Seattle</button><button class="opt-btn" data-correct="0" onclick="checkMCQ('ex4', this, false, 'l-fb-1', 'She says: \'near Millennium Park.\'')">At school</button></div>
+              <div class="feedback" id="l-fb-1"></div>
+            </div>
+
+            <div class="q-item">
+              <div class="q-prompt">3. True or False: The people at the coffee shop are friendly.</div>
+              <div class="opts"><button class="opt-btn" data-correct="1" onclick="checkMCQ('ex4', this, true, 'l-fb-2', 'She says: \'the people here are super friendly.\'')">True</button><button class="opt-btn" data-correct="0" onclick="checkMCQ('ex4', this, false, 'l-fb-2', 'She says: \'the people here are super friendly.\'')">False</button></div>
+              <div class="feedback" id="l-fb-2"></div>
+            </div>
+  </section>
+
+  <!-- EX 5: SPOT & FIX -->
+  <section class="card">
+    <span class="ex-tag">Exercise 5 · Spot & Fix the Trap</span>
+    <h2>Choose the Clean Sentence</h2>
+    <p class="lead">One common mistake is hiding in each prompt. Tap the correct fix.</p>
+    
+            <div class="q-item">
+              <div class="q-prompt">1. Fix: 'I from Irkutsk.'</div>
+              <div class="opts"><button class="opt-btn" data-correct="1" onclick="checkMCQ('ex5', this, true, 't-fb-0', 'Never drop \'am\' after \'I\'.')">I am from Irkutsk.</button><button class="opt-btn" data-correct="0" onclick="checkMCQ('ex5', this, false, 't-fb-0', 'Never drop \'am\' after \'I\'.')">I is from Irkutsk.</button><button class="opt-btn" data-correct="0" onclick="checkMCQ('ex5', this, false, 't-fb-0', 'Never drop \'am\' after \'I\'.')">I are from Irkutsk.</button></div>
+              <div class="feedback" id="t-fb-0"></div>
+            </div>
+
+            <div class="q-item">
+              <div class="q-prompt">2. Fix: 'You are tired?'</div>
+              <div class="opts"><button class="opt-btn" data-correct="0" onclick="checkMCQ('ex5', this, false, 't-fb-1', 'Put \'Are\' before \'you\' in a question.')">Is you tired?</button><button class="opt-btn" data-correct="1" onclick="checkMCQ('ex5', this, true, 't-fb-1', 'Put \'Are\' before \'you\' in a question.')">Are you tired?</button><button class="opt-btn" data-correct="0" onclick="checkMCQ('ex5', this, false, 't-fb-1', 'Put \'Are\' before \'you\' in a question.')">Am you tired?</button></div>
+              <div class="feedback" id="t-fb-1"></div>
+            </div>
+
+            <div class="q-item">
+              <div class="q-prompt">3. Fix: 'Yes, I'm.'</div>
+              <div class="opts"><button class="opt-btn" data-correct="1" onclick="checkMCQ('ex5', this, true, 't-fb-2', 'Do not shorten positive short answers.')">Yes, I am.</button><button class="opt-btn" data-correct="0" onclick="checkMCQ('ex5', this, false, 't-fb-2', 'Do not shorten positive short answers.')">Yes, I is.</button><button class="opt-btn" data-correct="0" onclick="checkMCQ('ex5', this, false, 't-fb-2', 'Do not shorten positive short answers.')">Yes, am.</button></div>
+              <div class="feedback" id="t-fb-2"></div>
+            </div>
+  </section>
+
+  <!-- SUBMIT TO TEACHER -->
+  <section class="card">
+    <span class="ex-tag">Finish & Send</span>
+    <h2>How Did This Homework Feel?</h2>
+    <p class="lead">Tap your mood and send your score to your teacher.</p>
+    <div class="mood-row">
+      <button class="mood-btn" onclick="selectMood('Great 😊', this)">😊 Great</button>
+      <button class="mood-btn" onclick="selectMood('Good 🙂', this)">🙂 Good</button>
+      <button class="mood-btn" onclick="selectMood('A bit tricky 😅', this)">😅 A bit tricky</button>
+      <button class="mood-btn" onclick="selectMood('Tired 😴', this)">😴 Tired</button>
+    </div>
+    <button class="btn btn-primary" id="submitBtn" onclick="submitHomework()">📤 Send Homework to Teacher</button>
+    <div class="submit-status" id="submitStatus"></div>
+  </section>
+</main>
+
+<script>
+
+const HW = {"badge": "Polina · Homework 1", "title": "Homework 1: Meeting in Chicago (To Be)", "subtitle": "Review am / is / are, negatives, questions, and Chicago vocabulary from Lesson 1.", "matching": [{"word": "downtown", "meaning": "The main center of a city with tall buildings"}, {"word": "excited", "meaning": "Very happy and full of energy about something"}, {"word": "neighborhood", "meaning": "An area of a city where people live"}, {"word": "landmark", "meaning": "A famous building or place everyone knows"}, {"word": "classmate", "meaning": "Someone in the same class at school"}], "match_right_order": [2, 0, 4, 1, 3], "grammar_title": "Choose AM, IS, or ARE", "grammar_mcq": [{"prompt": "I ___ excited to visit Millennium Park.", "options": ["am", "is", "are"], "answer": "am", "explanation": "Always pair 'I' with 'am'."}, {"prompt": "Mia and Alex ___ at a cozy coffee shop.", "options": ["am", "is", "are"], "answer": "are", "explanation": "Mia and Alex = they → are."}, {"prompt": "The weather ___ not cold today.", "options": ["am", "is", "are"], "answer": "is", "explanation": "The weather = it → is not (isn't)."}, {"prompt": "___ you from Seattle?", "options": ["Am", "Is", "Are"], "answer": "Are", "explanation": "Questions with 'you' start with 'Are'."}, {"prompt": "Is the Bean far from here? — No, it ___.", "options": ["am not", "isn't", "aren't"], "answer": "isn't", "explanation": "Negative short answer for 'it': No, it isn't."}], "tiles": [{"hint": "Positive sentence about Chicago:", "shuffled": ["a", "Chicago", "windy", "city.", "is"], "answer": "Chicago is a windy city."}, {"hint": "Negative sentence about Alex:", "shuffled": ["not", "from", "Alex", "Chicago.", "is"], "answer": "Alex is not from Chicago."}, {"hint": "Question about the coffee shop:", "shuffled": ["the", "cozy?", "coffee shop", "Is"], "answer": "Is the coffee shop cozy?"}], "listening": {"title": "Voice Note from Mia", "text": "Hi! It's Mia. I am in downtown Chicago right now with Alex. We are at a new coffee shop near Millennium Park. The iced coffee is great, and the people here are super friendly. It is a little windy outside, so I am happy we are inside!", "questions": [{"prompt": "True or False: Mia is alone in downtown Chicago.", "options": ["True", "False"], "answer": "False", "explanation": "She says: 'I am in downtown Chicago right now with Alex.'"}, {"prompt": "Where is the new coffee shop?", "options": ["Near Millennium Park", "In Seattle", "At school"], "answer": "Near Millennium Park", "explanation": "She says: 'near Millennium Park.'"}, {"prompt": "True or False: The people at the coffee shop are friendly.", "options": ["True", "False"], "answer": "True", "explanation": "She says: 'the people here are super friendly.'"}]}, "traps": [{"prompt": "Fix: 'I from Irkutsk.'", "options": ["I am from Irkutsk.", "I is from Irkutsk.", "I are from Irkutsk."], "answer": "I am from Irkutsk.", "explanation": "Never drop 'am' after 'I'."}, {"prompt": "Fix: 'You are tired?'", "options": ["Is you tired?", "Are you tired?", "Am you tired?"], "answer": "Are you tired?", "explanation": "Put 'Are' before 'you' in a question."}, {"prompt": "Fix: 'Yes, I'm.'", "options": ["Yes, I am.", "Yes, I is.", "Yes, am."], "answer": "Yes, I am.", "explanation": "Do not shorten positive short answers."}]};
+let speedMode = 'clear';
+const RATES = { clear: 0.88, slow: 0.68, chat: 0.98 };
+let engVoices = [];
+let selectedMood = '';
+
+const scores = {
+  ex1: { got: 0, max: HW.matching.length },
+  ex2: { got: 0, max: HW.grammar_mcq.length },
+  ex3: { got: 0, max: HW.tiles.length },
+  ex4: { got: 0, max: HW.listening.questions.length },
+  ex5: { got: 0, max: HW.traps.length }
+};
+
+function updateScoreDisplay() {
+  const got = Object.values(scores).reduce((s, x) => s + x.got, 0);
+  const max = Object.values(scores).reduce((s, x) => s + x.max, 0);
+  document.getElementById('scoreVal').textContent = `${got} / ${max}`;
+}
+
+function loadVoices() {
+  const all = window.speechSynthesis ? window.speechSynthesis.getVoices() : [];
+  engVoices = all.filter(v => /^(en|en[-_])/i.test(v.lang) && !/ru|russian/i.test(v.name));
+  const preferred = [
+    'Google UK English Female', 'Google UK English Male', 'Microsoft Libby', 'Microsoft Sonia',
+    'Microsoft Ryan', 'Daniel', 'Serena', 'Martha', 'Google US English', 'Microsoft Aria',
+    'Microsoft Jenny', 'Microsoft Guy', 'Microsoft Emma', 'Microsoft Ava', 'Samantha', 'Karen'
+  ];
+  engVoices.sort((a, b) => {
+    const ia = preferred.findIndex(p => a.name.includes(p));
+    const ib = preferred.findIndex(p => b.name.includes(p));
+    return (ia === -1 ? 99 : ia) - (ib === -1 ? 99 : ib);
+  });
+  const sel = document.getElementById('voiceSelect');
+  if (sel && engVoices.length) {
+    sel.innerHTML = '';
+    engVoices.forEach((v, i) => {
+      const opt = document.createElement('option');
+      opt.value = i;
+      opt.textContent = v.name.replace(/Microsoft |Google /g, '') + ' (' + v.lang + ')';
+      sel.appendChild(opt);
+    });
+  }
+}
+if (window.speechSynthesis) {
+  loadVoices();
+  window.speechSynthesis.onvoiceschanged = loadVoices;
+}
+
+function setSpeed(mode) {
+  speedMode = mode;
+  document.querySelectorAll('.speed-btn').forEach(b => b.classList.toggle('active', b.dataset.mode === mode));
+}
+
+function speakText(text, overrideRate = null) {
+  if (!window.speechSynthesis) return;
+  window.speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = 'en-US';
+  u.rate = overrideRate || RATES[speedMode] || 0.88;
+  const sel = document.getElementById('voiceSelect');
+  if (sel && engVoices[sel.value]) u.voice = engVoices[sel.value];
+  window.speechSynthesis.speak(u);
+}
+
+function toggleTranscript(btn) {
+  const el = document.getElementById('listenTranscript');
+  const open = el.classList.toggle('open');
+  btn.textContent = open ? '🙈 Hide transcript' : '👁 Show transcript';
+}
+
+// Ex 1: Matching
+let selLeft = null;
+function pickLeft(idx, btn) {
+  if (btn.classList.contains('matched')) return;
+  document.querySelectorAll('.m-left').forEach(b => b.classList.remove('selected'));
+  btn.classList.add('selected');
+  selLeft = { idx, btn };
+  speakText(HW.matching[idx].word);
+}
+function pickRight(idx, btn) {
+  if (!selLeft || btn.classList.contains('matched')) return;
+  const fb = document.getElementById('match-fb');
+  if (selLeft.idx === idx) {
+    selLeft.btn.classList.remove('selected');
+    selLeft.btn.classList.add('matched');
+    btn.classList.add('matched');
+    scores.ex1.got += 1;
+    updateScoreDisplay();
+    fb.className = 'feedback ok';
+    fb.textContent = '✓ Nice match!';
+    selLeft = null;
+  } else {
+    btn.classList.add('wrong-flash');
+    fb.className = 'feedback err';
+    fb.textContent = '✗ Not a match. Try another meaning!';
+    setTimeout(() => btn.classList.remove('wrong-flash'), 450);
+  }
+}
+
+// MCQ (Ex 2, Ex 4, Ex 5)
+function checkMCQ(exKey, btn, isCorrect, fbId, explanation) {
+  const card = btn.closest('.q-item');
+  if (card.dataset.answered) return;
+  card.dataset.answered = '1';
+  const fb = document.getElementById(fbId);
+  if (isCorrect) {
+    btn.classList.add('correct');
+    fb.className = 'feedback ok';
+    fb.textContent = '✓ Correct! ' + explanation;
+    scores[exKey].got += 1;
+    updateScoreDisplay();
+  } else {
+    btn.classList.add('wrong');
+    card.querySelectorAll('.opt-btn').forEach(b => {
+      if (b.dataset.correct === '1') b.classList.add('correct');
+    });
+    fb.className = 'feedback err';
+    fb.textContent = '✗ Not quite. ' + explanation;
+  }
+}
+
+// Ex 3: Tiles
+const tileState = {};
+function pickTile(qIdx, tIdx, word, btn) {
+  if (!tileState[qIdx]) tileState[qIdx] = [];
+  tileState[qIdx].push({ tIdx, word });
+  btn.classList.add('used');
+  renderTileZone(qIdx);
+}
+function removeTile(qIdx, pos) {
+  const item = tileState[qIdx].splice(pos, 1)[0];
+  const bankBtn = document.getElementById(`tile-${qIdx}-${item.tIdx}`);
+  if (bankBtn) bankBtn.classList.remove('used');
+  renderTileZone(qIdx);
+}
+function renderTileZone(qIdx) {
+  const zone = document.getElementById(`zone-${qIdx}`);
+  zone.innerHTML = '';
+  (tileState[qIdx] || []).forEach((item, pos) => {
+    const b = document.createElement('button');
+    b.className = 'tile';
+    b.textContent = item.word;
+    b.onclick = () => removeTile(qIdx, pos);
+    zone.appendChild(b);
+  });
+}
+function checkTiles(qIdx, answer) {
+  const zone = document.getElementById(`zone-${qIdx}`);
+  if (zone.dataset.done) return;
+  const built = (tileState[qIdx] || []).map(x => x.word).join(' ').trim();
+  const fb = document.getElementById(`tile-fb-${qIdx}`);
+  if (built.toLowerCase() === answer.toLowerCase()) {
+    zone.dataset.done = '1';
+    fb.className = 'feedback ok';
+    fb.textContent = '✓ Perfect: "' + answer + '"';
+    scores.ex3.got += 1;
+    updateScoreDisplay();
+    speakText(answer);
+  } else {
+    fb.className = 'feedback err';
+    fb.textContent = '✗ Check the word order and try again.';
+  }
+}
+function resetTiles(qIdx) {
+  const zone = document.getElementById(`zone-${qIdx}`);
+  if (zone.dataset.done) return;
+  tileState[qIdx] = [];
+  document.querySelectorAll(`[id^="tile-${qIdx}-"]`).forEach(b => b.classList.remove('used'));
+  renderTileZone(qIdx);
+  document.getElementById(`tile-fb-${qIdx}`).textContent = '';
+}
+
+function selectMood(mood, btn) {
+  selectedMood = mood;
+  document.querySelectorAll('.mood-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+}
+
+async function submitHomework() {
+  const status = document.getElementById('submitStatus');
+  if (!selectedMood) {
+    status.className = 'submit-status err';
+    status.textContent = 'Please tap how you felt about this homework first!';
+    return;
+  }
+  const totalGot = Object.values(scores).reduce((s, x) => s + x.got, 0);
+  const totalMax = Object.values(scores).reduce((s, x) => s + x.max, 0);
+  const pct = Math.round((totalGot / totalMax) * 100);
+  const breakdown = [
+    `Ex 1 Vocabulary Match: ${scores.ex1.got}/${scores.ex1.max}`,
+    `Ex 2 Grammar Choice: ${scores.ex2.got}/${scores.ex2.max}`,
+    `Ex 3 Sentence Builder: ${scores.ex3.got}/${scores.ex3.max}`,
+    `Ex 4 Listening: ${scores.ex4.got}/${scores.ex4.max}`,
+    `Ex 5 Spot & Fix: ${scores.ex5.got}/${scores.ex5.max}`
+  ].join(' | ');
+
+  status.className = 'submit-status';
+  status.textContent = 'Sending results to your teacher...';
+
+  try {
+    const res = await fetch('https://formspree.io/f/xqpqnvkk', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+      body: JSON.stringify({
+        student: 'Polina',
+        homework: HW.title,
+        score: `${totalGot}/${totalMax} (${pct}%)`,
+        mood: selectedMood,
+        breakdown: breakdown
+      })
+    });
+    if (res.ok) {
+      status.className = 'submit-status ok';
+      status.textContent = `✓ Sent! Your score (${totalGot}/${totalMax} — ${pct}%) has been emailed to your teacher.`;
+      document.getElementById('submitBtn').disabled = true;
+    } else {
+      throw new Error('Server error');
+    }
+  } catch (e) {
+    status.className = 'submit-status err';
+    status.textContent = 'Could not send right now. Please check your internet connection and try again.';
+  }
+}
+
+document.addEventListener('DOMContentLoaded', updateScoreDisplay);
+
+</script>
+</body>
+</html>
